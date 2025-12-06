@@ -73,7 +73,7 @@
                                                         </button>
 
                                                         {{-- SUPPRIMER --}}
-                                                        <form action="{{ route('courses.destroy', $course->id) }}"
+                                                        <form action="{{ route('admin.courses.destroy', $course->id) }}"
                                                             method="POST"
                                                             onsubmit="return confirm('Supprimer ce cours ?')" class="d-inline">
                                                             @csrf
@@ -113,7 +113,7 @@
         <div class="modal-dialog" role="document">
 
             {{-- L'action doit pointer vers la route d'enregistrement des cours --}}
-            <form action="{{ route('courses.store') }}" method="POST" class="modal-content">
+            <form action="{{ route('admin.courses.store') }}" method="POST" class="modal-content">
                 @csrf
 
                 <div class="modal-header">
@@ -175,7 +175,7 @@
             <div class="modal-dialog" role="document">
 
                 {{-- ✅ CORRECTION ROUTE : Pointer vers courses.update avec l'ID du cours --}}
-                <form action="{{ route('courses.update', $course->id) }}" method="POST" class="modal-content">
+                <form action="{{ route('admin.courses.update', $course->id) }}" method="POST" class="modal-content">
                     @csrf
                     @method('PUT') 
 

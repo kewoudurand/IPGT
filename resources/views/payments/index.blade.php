@@ -96,10 +96,23 @@
 
                                                     {{-- COLONNE ACTIONS (BOUTON AJOUTER) --}}
                                                     <td>
-                                                        <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addPaymentModal{{ $student->id }}">
-                                                            <i class="fas fa-plus-circle"></i> Payer
-                                                        </button>
+
+                                                        @if(auth()->user()->role === 'admin')
+                                                            {{-- Si c'est un ADMIN → pas de bouton, seulement une phrase informative --}}
+                                                            <span class="text-warning font-weight-bold">
+                                                                Pour modifier les paiements, contactez la secrétaire.
+                                                            </span>
+
+                                                        @elseif(auth()->user()->role === 'secretaire')
+                                                            {{-- Si c'est une SECRÉTAIRE → afficher le bouton de paiement --}}
+                                                            <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addPaymentModal{{ $student->id }}">
+                                                                <i class="fas fa-plus-circle"></i> Payer
+                                                            </button>
+
+                                                        @endif
+
                                                     </td>
+
                                                 </tr>
 
                                             @empty
@@ -125,11 +138,20 @@
         </section>
     </div>
 
+
+
+
+    @php
+        // Détermine la route en fonction du rôle
+        $paymentRoute = auth()->user()->role === 'admin'
+            ? 'admin.payments.store'
+            : 'secretary.payments.store';
+    @endphp
     {{-- MODAL D'AJOUT DE PAIEMENT POUR CET ÉLÈVE --}}
     @foreach ($students as $student)
         <div class="modal fade" id="addPaymentModal{{ $student->id }}" tabindex="-1" role="dialog" aria-hidden="true">
             <div class="modal-dialog" role="document">
-                <form action="{{ route('payments.store') }}" method="POST" class="modal-content">
+                <form action="{{ route($paymentRoute) }}" method="POST" class="modal-content">
                     @csrf
                     {{-- On passe l'ID de l'étudiant en caché --}}
                     <input type="hidden" name="student_id" value="{{ $student->id }}">

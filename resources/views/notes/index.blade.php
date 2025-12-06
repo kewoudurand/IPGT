@@ -30,14 +30,24 @@
                                 <div class="card-body">
                                     
                                     {{-- 2. Boucle pour chaque Cours dans ce Module --}}
+                                    {{-- 2. Boucle pour chaque Cours dans ce Module --}}
                                     @foreach($coursesInModule as $course)
-                                        
-                                        {{-- Bouton pour accéder à la liste des élèves et leurs notes --}}
-                                        <a href="{{ route('notes.show', $course->id) }}" class="btn btn-primary m-2">
+
+                                        {{-- Déterminer automatiquement la bonne route en fonction du rôle --}}
+                                        @php
+                                            $user = auth()->user();
+                                            $routeName = $user->role === 'admin'
+                                                ? 'admin.notes.show'
+                                                : 'secretary.notes.show';
+                                        @endphp
+
+                                        {{-- Bouton pour accéder aux notes --}}
+                                        <a href="{{ route($routeName, $course->id) }}" class="btn btn-primary m-2">
                                             {{ $course->nom }} (Coef: {{ $course->coefficient }})
                                         </a>
 
                                     @endforeach
+
                                 </div>
                             </div>
                         </div>

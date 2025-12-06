@@ -33,7 +33,7 @@
                                     </button>
                                 </div>
                                 {{-- FILTRE PAR ROLE --}}
-                                <form method="GET" action="{{ route('students.index') }}" class="mb-3 d-flex mx-4">
+                                <form method="GET" action="{{ auth()->user()->role === 'admin' ? route('admin.students.index') : route('secretary.students.index') }}" class="mb-3 d-flex mx-4">
 
                                     <select name="role" class="form-control w-25 mr-2">
                                         <option value="">-- Tous les rôles --</option>
@@ -87,7 +87,7 @@
                                                             <i class="fas fa-edit"></i>
                                                         </button>
 
-                                                        <form action="{{ route('destroy', $student->id) }}" method="POST" class="m-1">
+                                                        <form action="{{ auth()->user()->role === 'admin' ? route('admin.students.destroy', $student->id) : route('secretary.destroy', $student->id) }}" method="POST" class="m-1">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button class="btn btn-danger btn-sm px-3" onclick="return confirm('Supprimer cet élève ?')">
@@ -136,7 +136,7 @@
                         <div class="alert alert-danger">{{ session('error') }}</div>
                     @endif
 
-                    <form method="POST" action="{{ route('store') }}">
+                    <form method="POST" action="{{ auth()->user()->role === 'admin' ? route('admin.students.store') : route('secretary.store') }}">
                         @csrf
 
                         <div class="row">
@@ -244,7 +244,7 @@
                             <div class="alert alert-danger">{{ session('error') }}</div>
                         @endif
 
-                        <form method="POST" action="{{ route('update', $student->id) }}">
+                        <form method="POST" action="{{ auth()->user()->role === 'admin' ? route('admin.students.update', $student->id) : route('secretary.update', $student->id) }}">
                             @csrf
                             @method('PUT')
 

@@ -77,7 +77,7 @@
 
 
                                                         {{-- Supprimer --}}
-                                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST">
+                                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button class="btn btn-danger btn-sm px-3 m-1" onclick="return confirm('Supprimer cet utilisateur ?')">
@@ -127,7 +127,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('register.user') }}">
+                <form method="POST" action="{{ route('admin.users.store') }}">
                     @csrf
 
                     <div class="row">
@@ -231,7 +231,7 @@
                             <div class="alert alert-danger">{{ session('error') }}</div>
                         @endif
 
-                        <form method="POST" action="{{ route('users.update', $user->id) }}">
+                        <form method="POST" action="{{ route('admin.users.update', $user->id) }}">
                             @csrf
                             @method('PUT')
 

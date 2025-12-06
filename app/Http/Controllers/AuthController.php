@@ -28,7 +28,7 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // --- Règle Spécifique : Prof sans cours ---
-            if ($user->role === 'prof' && $user->courses()->count() === 0) {
+            if ($user->role === 'prof' && !$user->courses()->exists()) {
                 Auth::logout();
                 return back()->withInput(['email' => $request->email])
                             ->withErrors([
@@ -36,13 +36,14 @@ class AuthController extends Controller
                             ]);
             }
 
+
             // --- Redirection selon le Rôle ---
             switch ($user->role) {
                 case 'admin':
                     return redirect()->route('admin.index');
                     
                 case 'secretaire':
-                    return redirect()->route('secretary.index');
+                    return redirect()->route('secretary.dashboard');
                     
                 case 'prof':
                     return redirect()->route('teacher.index');

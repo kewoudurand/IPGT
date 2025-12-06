@@ -3,6 +3,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\SchoolYear;
+use PDF;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -76,4 +78,34 @@ class PaymentController extends Controller
         $payment->delete();
         return back()->with('success','Paiement supprimé.');
     }
+
+    public function recap()
+    {
+        $currentYear = SchoolYear::where('is_active', true)->first();
+
+        // Récupérer tous les élèves avec leurs paiements
+        $students = Student::with('payments')->get();
+
+        // Calcul du total global de tous les paiements
+        $totalGlobal = Payment::sum('montant');
+
+        return view('payments.recap', compact('currentYear','students', 'totalGlobal'));
+    }
+
+    public function exportPdf()
+    {
+        $students = Student::with('payments')->get();
+
+        $totalGeneral = 0;
+
+        foreach ($students as $student) {
+            $totalGeneral += $student->payments->sum('montant');
+        }
+
+        // Charger la vue PDF
+        $pdf = PDF::loadView('payments.pdf', compact('students', 'totalGeneral'));
+
+        return $pdf->download('recap_paiement.pdf');
+    }
+
 }

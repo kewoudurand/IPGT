@@ -27,65 +27,89 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 // Logout
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::middleware(['role:admin'])->group(function () {
-    // Route sur le Personnel
-    Route::post('/register', [UserController::class, 'ModalStore'])->name('register.user');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-    Route::get('/admin/users', [AdminController::class, 'index'])->name('admin.users.index');
-    Route::get('/admin/users/export', [AdminController::class, 'exportExcel'])->name('admin.users.export');
-    // Route sur les eleves
-    // Afficher la liste des élèves
-    Route::get('/students', [StudentController::class, 'index'])->name('students.index');
-    // Ajouter un élève
-    Route::post('/students', [StudentController::class, 'store'])->name('store');
-    // Modifier un élève
-    Route::put('/students/{student}', [StudentController::class, 'update'])->name('update');
-    // Supprimer un élève
-    Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('destroy');
+Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
-    //Route sur l'annee
+        // Utilisateurs
+        Route::post('/register', [UserController::class, 'ModalStore'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::get('/users', [AdminController::class, 'index'])->name('index');
 
-    Route::get('/school-years', [SchoolYearController::class, 'index'])->name('school_years.index');
-    Route::post('/school-years', [SchoolYearController::class, 'store'])->name('school_years.store');
-    Route::delete('/school-years/{school_year}', [SchoolYearController::class, 'destroy'])->name('school_years.destroy');
+        // Export
+        Route::get('/users/export', [AdminController::class, 'exportExcel'])->name('users.export');
 
-    //Route sur les module
-    Route::resource('modules', ModuleController::class);
-    //Route sur les Cours
-    Route::resource('courses', CourseController::class);
-    // Route pour l'index (affichage des cours regroupés)
-    Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
-    // Route pour afficher la liste des élèves d'un cours spécifique
-    Route::get('/notes/{course}', [NoteController::class, 'showModuleGrades'])->name('notes.show');
-    Route::get('notes/export-pdf/{module}', [NoteController::class, 'exportModulePdf'])->name('notes.export.pdf');
-    // Route pour l'exportation Excel
-    Route::get('notes/export-excel/{module}', [NoteController::class, 'exportModuleExcel'])->name('notes.export.excel');
-    //3. NOUVELLE ROUTE : Export récapitulatif annuel (PDF)
-    // Utilise l'objet SchoolYear pour exporter le relevé agrégé par module
-    Route::get('notes/export/annee/recap/pdf/{schoolYear}', [NoteController::class, 'exportAnneeRecapPdf'])->name('notes.export_annee.recap.pdf');
-    Route::resource('payments', PaymentController::class);
+        // Élèves
+        Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+        Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+        Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+        Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+        Route::get('/releve', [StudentController::class, 'indexReleve'])->name('students.indexReleve');
+        Route::get('/students/{student}/releve', [StudentController::class, 'showReleve'])->name('students.releve');
+        Route::get('/admin/students/{student}/releve/pdf', [StudentController::class, 'relevePdf'])->name('students.releve.pdf');
 
-});
 
-Route::middleware(['role:secretaire'])->group(function () {
-    // routes secrétaire
-    Route::get('secretaire/dashboard', [SecretaireController::class, 'index'])->name('secretary.index');
-});
+        // Années scolaires
+        Route::get('/school-years', [SchoolYearController::class, 'index'])->name('school_years.index');
+        Route::post('/school-years', [SchoolYearController::class, 'store'])->name('school_years.store');
+        Route::delete('/school-years/{school_year}', [SchoolYearController::class, 'destroy'])->name('school_years.destroy');
 
-Route::middleware(['role:prof'])->group(function () {
-    // routes prof
-});
+        // Modules / Cours
+        Route::resource('modules', ModuleController::class);
+        Route::resource('courses', CourseController::class);
 
-Route::middleware(['auth'])->group(function () {
+        // Notes
+        Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
+        Route::get('/notes/{course}', [NoteController::class, 'showModuleGrades'])->name('notes.show');
+        Route::get('/notes/export-pdf/{module}', [NoteController::class, 'exportModulePdf'])->name('notes.pdf');
+        Route::get('/notes/export-excel/{module}', [NoteController::class, 'exportModuleExcel'])->name('notes.excel');
+        Route::get('/notes/export/annee/recap/pdf/{schoolYear}', [NoteController::class, 'exportAnneeRecapPdf'])->name('notes.annee_recap');
 
-    // Espace Admin
-    Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.index');
+        // Paiements
+        Route::resource('payments', PaymentController::class)->except(['show']);
+        Route::get('/payments/recap', [PaymentController::class, 'recap'])->name('payments.recap');
+        Route::get('/payments/pdf', [PaymentController::class, 'exportPdf'])->name('payments.pdf');
 
-    // Espace Secrétaire
-    Route::get('/secretaire/dashboard', [SecretaireController::class, 'index'])->name('secretaire.index');
-
-    // Espace Prof
-    Route::get('/prof/dashboard', [ProfController::class, 'index'])->name('prof.index');
+        
 
 });
+
+
+Route::middleware(['role:secretaire'])->prefix('secretaire')->name('secretary.')->group(function () {
+
+        Route::get('/dashboard', [SecretaireController::class, 'index'])->name('dashboard');
+        Route::post('/register', [UserController::class, 'ModalStore'])->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+        // Professeurs
+        Route::get('/professeurs', [SecretaireController::class, 'listProfessors'])->name('professors');
+
+        // Élèves
+        Route::get('/students', [StudentController::class, 'index'])->name('index');
+        Route::post('/students', [StudentController::class, 'store'])->name('store');
+        Route::put('/students/{student}', [StudentController::class, 'update'])->name('update');
+        Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('destroy');
+
+        // Années scolaires
+        Route::get('/school-years', [SchoolYearController::class, 'index'])->name('school_years.index');
+
+        // Modules / Cours
+        Route::resource('modules', ModuleController::class);
+        Route::resource('courses', CourseController::class);
+
+        // Notes
+        Route::get('/notes', [NoteController::class, 'index'])->name('notes.index');
+        Route::get('/notes/{course}', [NoteController::class, 'showModuleGrades'])->name('notes.show');
+
+        // Paiements
+        Route::resource('payments', PaymentController::class);
+});
+
+
+Route::middleware(['role:prof'])->prefix('teacher')->name('teacher.')->group(function () {
+    Route::get('/courses', [ProfController::class, 'index'])->name('index');
+    Route::put('/courses/{course}/students/{student}/note', [ProfController::class, 'updateNote'])->name('notes.update');
+    Route::get('teacher/notes/{course}', [ProfController::class, 'show'])->name('notes.show');
+    Route::post('teacher/notes/update', [ProfController::class, 'update'])->name('notes.update');
+});
+

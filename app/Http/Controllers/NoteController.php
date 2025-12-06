@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Note;
 use App\Models\Course;
 use App\Models\Module;
+use App\Models\SchoolYear;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,9 +20,8 @@ class NoteController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:prof,admin');
+        $this->middleware('role:prof,admin,secretaire');
     }
-
 
     public function showModuleGrades(Course $course)
     {
@@ -60,7 +60,7 @@ class NoteController extends Controller
         // 1. Récupérer tous les cours enseignés par l'utilisateur (Prof) avec les relations nécessaires
         $user = Auth::user();
 
-        if ($user->role === 'admin') {
+        if (in_array($user->role, ['admin', 'secretaire'])) {
             // ✅ ADMIN : Voit tous les cours
             $courses = Course::with('module', 'profs')->get();
         } else {
@@ -144,33 +144,45 @@ class NoteController extends Controller
 
     public function show(Course $course)
     {
-        // 1. Contrôle d'autorisation (inchangé)
+        // 1) Prof ou Admin
         $user = Auth::user();
         if ($user->role !== 'admin' && !$user->courses->contains($course->id)) {
-            return redirect()->route('notes.index')->with('error', 'Accès refusé. Vous n\'enseignez pas ce cours.');
+            return redirect()->route('notes.index')
+                ->with('error', 'Accès refusé.');
         }
 
-        // 2. Détermination de l'Année Scolaire du Cours/Module
-        $schoolYearId = $course->module->schoolYear->id ?? null;
-        
-        if (!$schoolYearId) {
-            // Gérer l'erreur si le cours n'est lié à aucune année scolaire
-            return redirect()->back()->with('error', 'Le cours n\'est pas lié à une année scolaire valide.');
+        // 2) Module du cours
+        $module = $course->module;
+
+        // 3) Année scolaire du module
+        $schoolYear = $module->schoolYear;
+        if (!$schoolYear) {
+            return redirect()->back()->with('error', 'Ce module n’a pas d’année scolaire.');
         }
 
-        // 3. Récupérer les étudiants dont l'ID de l'année scolaire correspond
-        // On charge aussi la relation 'notes' pour chaque étudiant pour ce cours spécifique
-        $students = Student::where('annee_scolaire_id', $schoolYearId)
-                        ->with([
-                            'notes' => function ($query) use ($course) {
-                                $query->where('course_id', $course->id);
-                            }
-                        ])
-                        ->get();
+        // 4) Tous les cours du module
+        $courses = $module->courses()->orderBy('nom')->get();
 
+        // IDs des cours du module
+        $courseIds = $courses->pluck('id');
 
-        // 4. Passer les données à la vue
-        return view('notes.show', compact('course', 'students'));
+        // 5) Etudiants + Leurs notes liées UNIQUEMENT aux cours du module
+        $students = Student::where('annee_scolaire_id', $schoolYear->id)
+            ->with([
+                'notes' => function ($q) use ($courseIds) {
+                    $q->whereIn('course_id', $courseIds)
+                    ->select('id', 'student_id', 'course_id', 'value'); // sécurité
+                }
+            ])
+            ->orderBy('nom')
+            ->get();
+
+        return view('notes.show', compact(
+            'course',
+            'module',
+            'courses',
+            'students'
+        ));
     }
 
     public function exportModuleExcel($module_id)

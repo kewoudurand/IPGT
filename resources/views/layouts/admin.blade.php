@@ -181,16 +181,16 @@
             <li class="dropdown">
               <a href="#" class="menu-toggle nav-link has-dropdown"><i data-feather="briefcase"></i><span>User Manage</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="{{Route('admin.users.index')}}">Tout le personnel</a></li>
-                <li><a class="nav-link" href="{{Route('students.index')}}">Tous les Etudiants</a></li>
+                <li><a class="nav-link" href="{{Route('admin.index')}}">Tout le personnel</a></li>
+                <li><a class="nav-link" href="{{Route('admin.students.index')}}">Tous les Etudiants</a></li>
               </ul>
             </li>
             <li class="menu-header">Year Manager</li>
             <li class="dropdown">
               <a href="#" class="menu-toggle nav-link has-dropdown"><i data-feather="command"></i><span>Year Manage</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="{{Route('school_years.index')}}">Annee scolaire</a></li>
-                <li><a class="nav-link" href="{{Route('modules.index')}}">Module sur l'annee</a></li>
+                <li><a class="nav-link" href="{{Route('admin.school_years.index')}}">Annee scolaire</a></li>
+                <li><a class="nav-link" href="{{Route('admin.modules.index')}}">Module sur l'annee</a></li>
               </ul>
             </li>
             <li class="menu-header">Course Manager</li>
@@ -198,16 +198,17 @@
               <a href="#" class="menu-toggle nav-link has-dropdown"><i
                   data-feather="copy"></i><span>Course Manager</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="{{Route('courses.index')}}">Liste des cours</a></li>
-                <li><a class="nav-link" href="{{Route('notes.index')}}">Verifier les notes par module</a></li>
+                <li><a class="nav-link" href="{{Route('admin.courses.index')}}">Liste des cours</a></li>
+                <li><a class="nav-link" href="{{Route('admin.notes.index')}}">Verifier les notes par module</a></li>
               </ul>
             </li>
             <li class="menu-header">Payement Manager</li>
             <li class="dropdown">
               <a href="#" class="menu-toggle nav-link has-dropdown"><i
-                  data-feather="copy"></i><span>Payement Manager</span></a>
+              data-feather="copy"></i><span>Payement Manager</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="{{ route('payments.index') }}">Liste des paiements</a></li>
+                <li><a class="nav-link" href="{{ route('admin.payments.index') }}">Liste des paiements</a></li>
+                <li><a class="nav-link" href="{{ route('admin.payments.recap') }}">Recapitulatif des paiements</a></li>
               </ul>
             </li>
              <li class="menu-header">Releve Manager</li>
@@ -215,7 +216,7 @@
               <a href="#" class="menu-toggle nav-link has-dropdown"><i
                   data-feather="copy"></i><span>Releve Manager</span></a>
               <ul class="dropdown-menu">
-                <li><a class="nav-link" href="">Imprimer le releve</a></li>
+                <li><a class="nav-link" href="{{ route('admin.students.indexReleve') }}">Imprimer le releve</a></li>
               </ul>
             </li>
           </ul>
@@ -330,6 +331,25 @@
   @stack('scripts')
 
 
+  <script>
+    function printCard() {
+        var printContents = document.getElementById('printArea').innerHTML;
+        var originalContents = document.body.innerHTML;
+
+        // Remplace le contenu du body par uniquement la card
+        document.body.innerHTML = printContents;
+
+        window.print();
+
+        // Remet le contenu normal de la page
+        document.body.innerHTML = originalContents;
+
+        // Recharge JS/CSS interne
+        location.reload();
+    }
+  </script>
+
+
 
   <!-- General JS Scripts -->
   <script src="{{asset(('assets/js/app.min.js'))}}"></script>
@@ -337,7 +357,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
   
   <!-- Ajoute Chart.js dans ton layout principal -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  
   <!-- JS Libraies -->
   <script src="{{asset(('assets/bundles/chartjs/chart.min.js'))}}"></script>
   <script src="{{asset(('assets/bundles/owlcarousel2/dist/owl.carousel.min.js'))}}"></script>

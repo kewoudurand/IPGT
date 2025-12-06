@@ -29,6 +29,12 @@ class student extends Model
         // Assurez-vous que la table `notes` contient la clé étrangère `student_id`
         return $this->hasMany(Note::class, 'student_id');
     }
-    
+
+    public function noteForCourse($course_id)
+    {
+        return $this->notes()->where('course_id', $course_id)->first();
+    }
+
+
 
 }

@@ -17,6 +17,7 @@ class Course extends Model
     {
         return $this->belongsTo(Module::class, 'module_id'); // Supposons 'module_id' par convention
     }
+    
     // Relation Many-to-Many vers les professeurs
     public function profs(): BelongsToMany
     {
