@@ -53,30 +53,41 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        // 1. Validation : Assurez-vous que 'profs' est bien validé comme un tableau
+        // 1. Validation
         $data = $request->validate([
             'nom' => 'required|string|max:255',
             'coefficient' => 'required|integer|min:1',
             'module_id' => 'required|exists:modules,id',
-            'profs' => 'nullable|max:2',      // 'profs' doit être dans la requête
+            'profs' => 'nullable|array|max:2',
             'profs.*' => 'exists:users,id'
         ]);
 
-        // 2. Création du Course : La clé est générée (course->id existe maintenant)
+        // 2. Création du Course
         $course = Course::create([
             'nom' => $data['nom'],
             'coefficient' => $data['coefficient'],
             'module_id' => $data['module_id']
         ]);
 
-        // 3. Synchronisation : Attach les IDs des profs à la table pivot.
+        // 3. Synchronisation des profs
         if (!empty($data['profs'])) {
-            //dd($data['profs']);
-            // La méthode sync utilise la relation `profs()` définie dans le modèle Course.
-            $course->profs()->sync($data['profs']); // $data['profs'] doit être un tableau d'IDs
+            $course->profs()->sync($data['profs']);
         }
 
-        return redirect()->route('courses.index')->with('success','Cours créé.');
+        // 🔥 4. Redirection selon le rôle
+        $user = Auth::user();
+
+        if ($user->role === 'admin') {
+            return redirect()
+                ->route('admin.courses.index')
+                ->with('success','Cours créé.');
+        }
+
+        if ($user->role === 'secretary') {
+            return redirect()
+                ->route('secretary.courses.index')
+                ->with('success','Cours créé.');
+        }
     }
 
     public function edit(Course $course)

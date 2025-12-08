@@ -25,35 +25,63 @@ class NoteController extends Controller
 
     public function showModuleGrades(Course $course)
     {
-        // 1. Charger le module associé et l'année scolaire
+        // 1. Charger le module et l'année scolaire
         $course->load('module.schoolYear');
         $module = $course->module;
         $schoolYear = $module->schoolYear;
 
-        // 2. Récupérer tous les cours (matières) de ce module
+        // 2. Récupérer tous les cours du module
         $courses = $module->courses;
         $courseIds = $courses->pluck('id')->toArray();
-        
-        $students = collect([]); // Collection vide par défaut
+
+        $students = collect([]);
 
         if ($schoolYear) {
-            // 3. Récupérer TOUS les étudiants de cette Année Scolaire
+            // 3. Charger les étudiants + leurs notes
             $students = $schoolYear->students()
                 ->with('annee')
-                // 4. Charger toutes les notes de l'étudiant pour TOUS les cours de ce module
-                ->with(['notes' => function ($query) use ($courseIds) {
-                    $query->whereIn('course_id', $courseIds);
+                ->with(['notes' => function ($q) use ($courseIds) {
+                    $q->whereIn('course_id', $courseIds);
                 }])
                 ->get();
         }
 
-        // Retourne la vue, en passant le module, tous les cours, et les étudiants avec leurs notes.
+        // 🔥 4. CALCUL DES MOYENNES POUR CHAQUE ÉTUDIANT
+        $students = $students->map(function ($student) use ($courses) {
+            $total = 0;
+            $coeffTotal = 0;
+
+            foreach ($courses as $c) {
+                $note = $student->notes->firstWhere('course_id', $c->id);
+                $value = $note->note ?? null;
+                $coeff = $c->coefficient ?? 1;
+
+                if (is_numeric($value)) {
+                    $total += $value * $coeff;
+                    $coeffTotal += $coeff;
+                }
+            }
+
+            $student->moyenne = $coeffTotal > 0 ? round($total / $coeffTotal, 2) : null;
+
+            return $student;
+        });
+
+        // 🔥 5. CLASSEMENT PAR MOYENNE
+        $students = $students
+            ->sortByDesc('moyenne')
+            ->values()        // réindexer 0,1,2,3...
+            ->each(function ($student, $index) {
+                $student->rang = $index + 1;
+            });
+
         return view('notes.show', [
             'module' => $module,
             'courses' => $courses,
             'students' => $students,
         ]);
     }
+
 
     public function index()
     {

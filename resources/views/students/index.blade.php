@@ -55,6 +55,7 @@
                                         <thead>
                                             <tr>
                                                 <th>#</th>
+                                                <th>Matricule</th>
                                                 <th>Nom</th>
                                                 <th>Prénom</th>
                                                 <th>Date de naissance</th>
@@ -68,6 +69,7 @@
                                             @forelse ($students as $student)
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $student->matricule }}</td>
                                                     <td>{{ $student->nom }}</td>
                                                     <td>{{ $student->prenom }}</td>
                                                     <td>{{ $student->date_naissance }}</td>

@@ -62,6 +62,7 @@
                                                 @endforeach
 
                                                 <th rowspan="2" class="bg-light text-center">Moyenne</th>
+                                                <th rowspan="2">Rang</th>
                                                 <th rowspan="2">Actions</th>
                                             </tr>
 
@@ -91,7 +92,7 @@
                                                             $note = $student->notes
                                                                 ->firstWhere('course_id', $c->id);
 
-                                                            $value = $note->value ?? null;
+                                                            $value = $note->note ?? null;
                                                             $coeff = $c->coefficient ?? 1;
 
                                                             if (is_numeric($value)) {
@@ -118,6 +119,11 @@
                                                             —
                                                         @endif
                                                     </td>
+
+                                                    <td class="text-center font-weight-bold">
+                                                        {{ $student->rang }}{{ ['er','ème','ème','ème'][$student->rang < 4 ? $student->rang-1 : 3] }}
+                                                    </td>
+
 
                                                     {{-- ACTIONS --}}
                                                     <td>

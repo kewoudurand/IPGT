@@ -7,7 +7,7 @@ use App\Models\Note; // Le modèle de vos notes (créez-le si non existant)
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
-class student extends Model
+class Student extends Model
 {
     protected $fillable = [
         'matricule','nom','prenom','date_naissance',
@@ -24,11 +24,11 @@ class student extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function notes(): HasMany
+    public function notes()
     {
-        // Assurez-vous que la table `notes` contient la clé étrangère `student_id`
-        return $this->hasMany(Note::class, 'student_id');
+        return $this->hasMany(Note::class);
     }
+
 
     public function noteForCourse($course_id)
     {

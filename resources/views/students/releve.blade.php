@@ -52,7 +52,7 @@
                                     @foreach($moduleCourses as $course)
                                         <tr>
                                             <td>{{ $course->nom }}</td>
-                                            <td>{{ $course->notes->first()?->value ?? 'N/A' }}</td>
+                                            <td>{{ $course->notes->first()?->note ?? 'N/A' }}</td>
                                             <td>{{ $course->coefficient }}</td>
                                         </tr>
                                     @endforeach

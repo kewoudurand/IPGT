@@ -69,8 +69,7 @@
                                                         </button>
 
                                                         {{-- SUPPRIMER --}}
-                                                        <form action="{{ route('modules.destroy', $module->id) }}"
-                                                            method="POST"
+                                                        <form action="{{ auth()->user()->role === 'admin' ? route('admin.modules.destroy', $module->id) : route('secretary.modules.destroy', $module->id) }}"method="POST"
                                                             onsubmit="return confirm('Supprimer ce module ?')" class="d-inline">
                                                             @csrf
                                                             @method('DELETE')
@@ -109,7 +108,7 @@
     <div class="modal fade" id="addModuleModal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
 
-            <form action="{{ route('modules.store') }}" method="POST" class="modal-content">
+            <form action="{{ auth()->user()->role === 'admin' ? route('admin.modules.store') : route('secretary.modules.store') }}" method="POST" class="modal-content">
                 @csrf
 
                 <div class="modal-header">
@@ -154,7 +153,7 @@
         <div class="modal fade" id="editModuleModal{{ $module->id }}" tabindex="-1" role="dialog">
             <div class="modal-dialog" role="document">
 
-                <form action="{{ route('modules.update', $module->id) }}" method="POST" class="modal-content">
+                <form action="{{ auth()->user()->role === 'admin' ? route('admin.modules.update', $module->id) : route('secretary.modules.update', $module->id) }}" method="POST" class="modal-content">
                     @csrf
                     @method('PUT') {{-- N'oubliez pas la méthode PUT/PATCH --}}
 
